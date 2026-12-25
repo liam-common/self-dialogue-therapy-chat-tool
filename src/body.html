@@ -1,0 +1,230 @@
+
+</head>
+<body class="t-modern">
+<canvas id="rain" aria-hidden="true"></canvas>
+
+<div id="app">
+  <header class="topbar">
+    <div class="title" id="title">Inner Chat</div>
+    <span class="keepnote" id="keepNote" hidden>● saved on this device</span>
+    <div class="controls">
+      <button class="btn" id="styleBtn" type="button" title="Change the look of the chat">Style</button>
+      <button class="btn" id="peopleBtn" type="button">People</button>
+      <details class="menu" id="exportMenu">
+        <summary class="btn">Export</summary>
+        <div class="menu-panel">
+          <div id="exportScope" hidden>
+            <label class="mrow"><input type="radio" name="expscope" value="session" checked> <span id="scopeSession">This session only</span></label>
+            <label class="mrow"><input type="radio" name="expscope" value="all"> <span id="scopeAll">Whole conversation</span></label>
+            <div class="msep"></div>
+          </div>
+          <button type="button" data-export="txt">Save as text (.txt)</button>
+          <button type="button" data-export="html">Save as web page (.html)</button>
+          <button type="button" data-export="copy">Copy to clipboard</button>
+          <div class="msep"></div>
+          <button type="button" data-export="parts" title="Saves only your parts and their profiles, never your messages">Save my parts for next time</button>
+        </div>
+      </details>
+      <button class="btn danger" id="clearBtn" type="button">Clear</button>
+      <button class="btn icon" id="privBtn" type="button" title="Private: nothing leaves this device" aria-label="Privacy">🔒</button>
+      <button class="btn icon" id="helpBtn" type="button" title="Help" aria-label="Help">?</button>
+    </div>
+  </header>
+
+  <div id="checkin" hidden>
+    <span id="checkinText"></span>
+    <button type="button" class="btn primary" id="ciStart">Start check-in</button>
+    <button type="button" class="btn" id="ciSnooze">Snooze 15 min</button>
+    <button type="button" class="btn" id="ciChange">Change</button>
+  </div>
+
+  <div class="main">
+    <section id="log" aria-live="polite" aria-label="Conversation"><div id="msgs"></div></section>
+    <aside class="roster" aria-label="People in this conversation">
+      <h2 id="rosterHead">People</h2>
+      <div id="roster"></div>
+    </aside>
+  </div>
+
+  <div class="statusbar" id="statusbar"></div>
+
+  <footer class="composer">
+    <div class="turnbar">
+      <span id="asLabel">Speaking as</span>
+      <div class="turns" id="turns" role="group" aria-label="Who is speaking"></div>
+      <span class="manualnote" id="manualNote" hidden>turns: manual</span>
+      <button type="button" class="btn" id="addPart" title="Bring in another part">+ Part</button>
+      <details class="menu up" id="moreMenu">
+        <summary class="btn">More</summary>
+        <div class="menu-panel">
+          <button type="button" id="notesBtn" title="This part's profile" hidden>✎ Profile</button>
+          <button type="button" id="viewBtn">Show one part's words</button>
+          <button type="button" id="nextBtn" title="Set a time to check back in with your parts">⏰ Set a check-in</button>
+          <button type="button" id="nudgeBtn" class="msn-only">Nudge</button>
+          <div class="msep"></div>
+          <label class="auto mrow" title="After each message, hand the conversation to the next person"><input type="checkbox" id="auto" checked> Auto-switch turns</label>
+        </div>
+      </details>
+    </div>
+    <div class="row">
+      <div id="mentions" role="listbox" aria-label="Tag someone" hidden></div>
+      <textarea id="input" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a message…" aria-label="Message"></textarea>
+      <span class="sms-only" id="smsCount" aria-hidden="true"></span>
+      <button class="btn primary" id="send" type="button">Send</button>
+    </div>
+  </footer>
+</div>
+
+<dialog id="peopleDlg">
+  <form id="peopleForm">
+    <h1 id="dlgTitle">Who's in the conversation?</h1>
+    <p>Name yourself, and a part you'd like to talk with if you know one. You can also start on your own and find parts as you go.</p>
+    <div id="peopleList"></div>
+    <button type="button" class="btn" id="addPerson">+ Add another part</button>
+    <button type="button" class="linkbtn" id="loadParts" style="margin-left:10px">Load parts from a file</button>
+    <input type="file" id="partsFile" accept=".json,application/json" hidden>
+    <p class="hint" id="peopleNote"></p>
+    <p class="hint">Not sure who's there? Press <b>Identify</b> beside a part.</p>
+    <div class="err" id="peopleErr"></div>
+    <div class="theme-pick" id="dlgThemeRow"><span>Style</span><button type="button" class="btn" id="dlgStyle" aria-label="Change the style of the chat">Modern · change</button></div>
+    <label class="checkrow"><input type="checkbox" id="keep"><span>Keep this conversation on this device<small>Saved in this browser only, so you can come back to it. Not for shared computers.</small></span></label>
+    <div class="privline">🔒 Private: nothing is sent anywhere, even with WiFi off. <button type="button" class="linkbtn" id="privMore">More</button></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="startOver" style="margin-right:auto">Start over</button>
+      <button type="button" class="btn" id="dlgCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="dlgOk">Start</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="styleDlg">
+  <h1>Choose a style</h1>
+  <p>Tap a style to switch to it. Your conversation stays exactly as it is.</p>
+  <div class="sgrid" id="styleGrid"></div>
+  <div class="dlg-actions"><button type="button" class="btn primary" id="styleClose">Close</button></div>
+</dialog>
+
+<dialog id="viewDlg">
+  <h1>Show one part's words</h1>
+  <p>See everything one part has said, in order. Writing a message brings the whole conversation back.</p>
+  <div id="viewList"></div>
+  <div class="dlg-actions"><button type="button" class="btn" id="viewCancel">Cancel</button></div>
+</dialog>
+
+<dialog id="privDlg">
+  <div class="help">
+    <h1>🔒 Private by design</h1>
+    <ul>
+      <li><b>This page lives on your own device.</b> It's a file, not a website, and it never connects to the internet.</li>
+      <li><b>Nothing you write is sent anywhere.</b> No account, no server, no tracking.</li>
+      <li><b>Try it:</b> switch your WiFi off. Everything works the same. <span id="netNote"></span></li>
+      <li><b>Nothing is kept</b> unless you tick “Keep this conversation on this device” in People. Closing the tab erases the conversation.</li>
+      <li>The only copies that exist are ones you make yourself, like an export. They stay on your device.</li>
+    </ul>
+    <h2>For the curious</h2>
+    <ul>
+      <li>A security rule in this file makes your browser block every outside connection. Open developer tools (F12), look at the Network tab and use the chat: it stays empty.</li>
+      <li>If you were given a web link instead of a file, the page was downloaded once, but what you write still stays in your browser. A private window leaves no trace at all.</li>
+    </ul>
+    <div class="dlg-actions"><button type="button" class="btn primary" id="privClose">Got it</button></div>
+
+  </div>
+</dialog>
+
+<dialog id="findDlg">
+  <div id="findStep"></div>
+  <h1 id="findTitle"></h1>
+  <p id="findHint"></p>
+  <div id="findBody"></div>
+  <div class="err" id="findErr"></div>
+  <div class="dlg-actions">
+    <button type="button" class="btn" id="findCancel" style="margin-right:auto">Cancel</button>
+    <button type="button" class="btn" id="findBack">Back</button>
+    <button type="button" class="btn primary" id="findNext">Next</button>
+  </div>
+</dialog>
+
+<dialog id="noteDlg">
+  <form id="noteForm">
+    <h1 id="noteTitle">Profile</h1>
+    <div id="noteFields"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="noteClear" style="margin-right:auto">Clear</button>
+      <button type="button" class="btn" id="noteCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="nextDlg">
+  <form id="nextForm">
+    <h1>When will you check back in?</h1>
+    <p>The parts you choose will wait until then.</p>
+    <div class="chips" id="nextChips">
+      <button type="button" class="btn" data-q="30m">In 30 min</button>
+      <button type="button" class="btn" data-q="1h">In 1 hour</button>
+      <button type="button" class="btn" data-q="2h">In 2 hours</button>
+      <button type="button" class="btn" data-q="eve">6 pm</button>
+      <button type="button" class="btn" data-q="morn">8 am</button>
+    </div>
+    <div class="prow"><input type="datetime-local" id="nextAt" aria-label="Check-in time"></div>
+    <div class="partlabel">Waiting for you</div>
+    <div class="partchecks" id="nextParts"></div>
+    <div class="prow"><input type="text" id="nextNote" maxlength="120" placeholder="Note, e.g. park the heavy stuff until then" autocomplete="off"></div>
+    <label class="checkrow"><input type="checkbox" id="nextSound" checked><span>Play a soft chime when it's time</span></label>
+    <p class="hint">This page can only remind you while it's open. <button type="button" class="linkbtn" id="nextIcs">Add to calendar</button> for a sure alarm.</p>
+    <div class="err" id="nextErr"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="nextRemove" style="margin-right:auto">Remove</button>
+      <button type="button" class="btn" id="nextCancel">Cancel</button>
+      <button type="submit" class="btn primary">Set check-in</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="helpDlg">
+  <div class="help">
+    <h1>How Inner Chat works</h1>
+    <p>A private room for talking with the parts of yourself. You write both sides: pick who is speaking, type as them, and the chat hands the turn over.</p>
+
+    <h2>The basics</h2>
+    <ul>
+      <li><b>People</b>: name yourself and any parts you already know. You can also start on your own, and press <b>Find a part</b> when something shows up.</li>
+      <li><b>The name bar</b> shows who is speaking, and the message box takes their colour. Tap a name to speak as them. After each message the chat moves to the next person.</li>
+      <li><b>Enter</b> sends. <b>Shift+Enter</b> starts a new line.</li>
+      <li><b>Style</b> opens a gallery of looks. Your conversation stays as it is.</li>
+      <li><b>Export</b> saves or copies the conversation (files aren't encrypted). <b>Clear</b> removes the messages.</li>
+      <li><b>🔒</b> explains why nothing leaves your device.</li>
+    </ul>
+
+    <h2>More features</h2>
+    <ul>
+      <li><b>Tag someone with @.</b> Type <code>@</code> and pick a name from the list (<code>@Anger what do you need?</code>) and that part replies next. Tag several and they reply in the order you tagged them. <code>@everyone</code> asks every part in turn. Starting a line with a name and a comma (<code>Anger, …</code>) works too.</li>
+      <li><b>Fix a mistake.</b> Hover over a message (or tap it) and press ⋯ to change who said it, or to delete it. A deleted message can be brought back with Undo for a few seconds.</li>
+      <li><b>Reactions.</b> Hover over a message (or tap it) and press ☺ to react as whoever is speaking. A part's reaction counts as their turn.</li>
+            <li><b>One part's words.</b> More → Show one part's words lists everything a single part has said (or type <code>/only Anger</code>, then <code>/all</code> to go back).</li>
+      <li><b>This session only.</b> If you keep conversations on this device, Export lets you save just this session instead of everything.</li>
+      <li><b>Carry your parts forward.</b> Export → Save my parts for next time saves your parts and profiles, never your messages. Next time, press Load parts from a file in People.</li>
+      <li><b>Identify.</b> When adding a part, press Identify beside its name for a few gentle questions about who's there.</li>
+      <li><b>Profiles.</b> More → Profile records a symbol, where you feel the part, its age, job, fears and needs.</li>
+      <li><b>Check-ins.</b> More → Set a check-in sets a time to come back to parts that agreed to wait. Keep this tab open, or add it to your calendar.</li>
+      <li><b>Keep on this device.</b> Tick it in People to save the conversation in this browser. Not for shared computers.</li>
+    </ul>
+
+    <h2>Commands</h2>
+    <ul>
+      <li><code>/join Fear</code> adds a part. <code>/find</code> adds one with Identify. <code>/pause dinner</code> marks a break.</li>
+      <li><code>/next 6pm</code> or <code>/next in 2h</code> sets a check-in. <code>/next off</code> removes it.</li>
+      <li><code>/style</code>, <code>/profile</code>, <code>/privacy</code> and <code>/help</code> open those screens.</li>
+    </ul>
+
+    <div class="dlg-actions"><button type="button" class="btn primary" id="helpClose">Got it</button></div>
+
+  </div>
+</dialog>
+
+<div id="reactPicker" hidden></div>
+<div id="msgMenu" role="menu" aria-label="Edit this message" hidden></div>
+
+<div id="toast" role="status"></div>
+

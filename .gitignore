@@ -1,0 +1,15 @@
+# installed packages and tool output (the tests use `npm i playwright`)
+node_modules/
+package-lock.json
+npm-debug.log*
+# screenshots / traces written while testing
+/shots/
+*.log
+# editor and OS leftovers
+.DS_Store
+Thumbs.db
+# anything secret that might be dropped in by accident
+.env
+.env.*
+*.pem
+*.key

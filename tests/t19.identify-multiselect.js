@@ -1,0 +1,18 @@
+const APP=process.env.APP||'file://'+require('path').resolve(__dirname,'..','index.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const errs=[];const p=await (await b.newContext({viewport:{width:1000,height:760}})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+ await p.goto(APP);
+ await p.fill('#peopleList input >> nth=0','Liam');await p.locator('#peopleList .idb').nth(1).click();
+ await p.click('#findBody .btn:has-text("Jealousy")');await p.click('#findNext');
+ for(const t of ['Face','Neck','Front of body'])await p.click(`#findBody .btn:text-is("${t}")`);
+ console.log('selected:',await p.locator('#findBody .btn.sel').allTextContents());
+ await p.fill('#findBody input >> nth=0','down the front of my body to my stomach');await p.click('#findBody .btn:has-text("tight")');await p.click('#findBody .btn:has-text("hot")');
+ await p.click('#findBody .btn:text-is("Neck")');console.log('Neck toggled off:',await p.locator('#findBody .btn.sel').allTextContents());
+ await p.click('#findBody .btn:text-is("I can\'t find it")');console.log('"can\'t find it" is exclusive:',await p.locator('#findBody .btn.sel').allTextContents());
+ await p.click('#findBody .btn:text-is("Chest")');console.log('picking a place clears it:',await p.locator('#findBody .btn.sel').allTextContents());
+ await p.click('#findBody .btn:text-is("Neck")');console.log('typed text kept:',await p.inputValue('#findBody input >> nth=0'));
+ await p.click('#findNext');await p.click('.choice:has-text("Curious")');await p.click('#findNext');
+ console.log('summary:',await p.textContent('.fmsg'));await p.click('#findNext');await p.click('#dlgOk');
+ await p.locator('.turn',{hasText:'Jealousy'}).click();await p.click('#moreMenu summary');await p.click('#notesBtn');
+ console.log('profile where:',await p.inputValue('#noteFields [data-k=where]'));
+ console.log('errs',errs);await b.close();})();
